@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# backup.sh script template version 2.34
+# backup.sh script template version 2.35
 #
 # This is the script template I normally use to back up my files under Linux.
 #
@@ -117,7 +117,7 @@ declare -r BACKUP_NAME="BackupOfMyComputer"
 BASE_DEST_DIR="./$BACKUP_NAME"
 
 # We need an absolute path in the rest of the script.
-BASE_DEST_DIR="$(readlink --canonicalize --verbose -- "$BASE_DEST_DIR")"
+BASE_DEST_DIR="$(realpath -- "$BASE_DEST_DIR")"
 
 TARBALL_BASE_FILENAME="$BACKUP_NAME-$(date "+%F")"
 
@@ -325,11 +325,24 @@ does_pattern_match_at_least_one_existing_file_or_directory ()
 {
   local PATTERN="$1"
 
+  local DIRNAME
+  DIRNAME="$(dirname -- "$PATTERN")"
+
   # If 'find' does not find the base $(dirname), it will generate a short error message.
   # However, we want to generate a better error message ourselves.
   # So check upfront whether the base directory exists.
-  if [[ ! -e "$(dirname "$PATTERN")" ]]; then
-    return $BOOLEAN_FALSE
+  if [[ ! -d "$DIRNAME" ]]; then
+    abort "The base directory \"$DIRNAME\" of \"$PATTERN\" does not exist."
+  fi
+
+  local LOGICAL_DIR
+  local PHYSICAL_DIR
+
+  LOGICAL_DIR="$(cd -L "$DIRNAME" && pwd -L)"
+  PHYSICAL_DIR="$(cd -P "$DIRNAME" && pwd -P)"
+
+  if [[ $LOGICAL_DIR != $PHYSICAL_DIR ]]; then
+    abort "Path \"$LOGICAL_DIR\" has symbolic links, as it resolves to \"$PHYSICAL_DIR\", and 7zz does not accept paths with symbolic links."
   fi
 
   local FIND_CMD
@@ -441,7 +454,12 @@ display_confirmation_zenity ()
 
   # Unfortunately, there is no way to set the cancel button to be the default.
   local CMD
-  printf -v CMD  "%q --no-markup  --question --title %q  --text %q  --ok-label %q  --cancel-label \"Cancel\""  "$TOOL_ZENITY"  "$TITLE"  "$MSG"  "$OK_BUTTON_CAPTION"
+  printf -v CMD \
+         "%q --no-markup  --question --title %q  --text %q  --ok-label %q  --cancel-label \"Cancel\"" \
+         "$TOOL_ZENITY" \
+         "$TITLE" \
+         "$MSG" \
+         "$OK_BUTTON_CAPTION"
 
   echo "$CMD"
 
