@@ -1,5 +1,5 @@
 
-DownloadTarball.sh version 1.12
+DownloadTarball.sh version 1.13
 Copyright (c) 2014-2025 R. Diez - Licensed under the GNU AGPLv3
 
 This script reliably downloads a tarball or zip/jar file by testing its integrity
@@ -41,7 +41,7 @@ Syntax:
 
 Options:
  --help     displays this help text
- --version  displays the tool's version number (currently 1.12)
+ --version  displays the tool's version number (currently 1.13)
  --license  prints license information
  --unpack-to-new-dir="dest-dir"
             Unpacks the tarball into the given directory.

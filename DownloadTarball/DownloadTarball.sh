@@ -8,7 +8,7 @@ set -o pipefail
 
 
 declare -r SCRIPT_NAME="${BASH_SOURCE[0]##*/}"  # This script's filename only, without any path components.
-declare -r VERSION_NUMBER="1.12"
+declare -r VERSION_NUMBER="1.13"
 
 declare -r -i EXIT_CODE_SUCCESS=0
 declare -r -i EXIT_CODE_ERROR=1
@@ -409,7 +409,7 @@ fi
 
 declare -r NAME_ONLY="${URL##*/}"
 
-DESTINATION_DIR_ABS="$(readlink --verbose --canonicalize -- "$DESTINATION_DIR")"
+DESTINATION_DIR_ABS="$(realpath -- "$DESTINATION_DIR")"
 readonly DESTINATION_DIR_ABS
 
 declare -r FINAL_TARBALL_FILENAME_ABS="$DESTINATION_DIR_ABS/$NAME_ONLY"
@@ -420,7 +420,7 @@ if [[ $UNPACK_TO_DIR != "" ]]; then
     abort "Options '--$UNPACK_TO_NEW_DIR_OPT_NAME' and '--test-with-full-extraction' are incompatible."
   fi
 
-  UNPACK_TO_DIR_ABS="$(readlink --verbose --canonicalize -- "$UNPACK_TO_DIR")"
+  UNPACK_TO_DIR_ABS="$(realpath -- "$UNPACK_TO_DIR")"
   readonly UNPACK_TO_DIR_ABS
 
 else
