@@ -7,7 +7,7 @@ set -o pipefail
 # set -x  # Enable tracing of this script.
 
 
-declare -r VERSION_NUMBER="1.24"
+declare -r VERSION_NUMBER="1.25"
 declare -r SCRIPT_NAME="${BASH_SOURCE[0]##*/}"  # This script's filename only, without any path components.
 
 declare -r -i BOOLEAN_TRUE=0
@@ -383,6 +383,7 @@ add_all_extensions ()
   add_extension .tzst     unpack_tar
 
   add_extension .7z       unpack_7z
+  add_extension .7z.001   unpack_7z
   add_extension .zip      unpack_zip
   add_extension .htmlz    unpack_zip
 
